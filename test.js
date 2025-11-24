@@ -186,13 +186,18 @@ export function DiscoveryService() {
 							return;
 						}
 
-						if(devicedata.hasOwnProperty("brand") && devicedata.brand === "WLED") {
-							const wledname = devicedata.name === "WLED" ? "wled-" + devicedata.mac.substr(devicedata.mac.length - 6) : devicedata.name;
-							const forcedvalue = {"hostname":devicedata.ip, "mac":devicedata.mac, "name":wledname, "port":80, "forced":true};
-							instance.Discovered(forcedvalue);
-						} else {
-							service.log("ERROR for IP " + instance.ip + ", device is NOT a WLED flashed MCU!");
-						}
+if(devicedata.hasOwnProperty("brand")) {
+    // brand가 "WLED"이든 아니든 무시하고 강제로 장치 등록
+    const wledname = devicedata.name ? devicedata.name : "wled-" + Date.now();
+    const forcedvalue = {"hostname":devicedata.ip, "mac":devicedata.mac || devicedata.ip, "name":wledname, "port":80, "forced":true};
+    instance.Discovered(forcedvalue);
+} else {
+    // brand 정보가 없으면 기본값으로 등록
+    const wledname = "wled-" + Date.now();
+    const forcedvalue = {"hostname":devicedata.ip, "mac":devicedata.ip, "name":wledname, "port":80, "forced":true};
+    instance.Discovered(forcedvalue);
+}
+						
 					} else {
 						service.log("ERROR for IP " + instance.ip + ", device is OFFLINE or does not respond!");
 					}
@@ -527,4 +532,5 @@ class DeviceState {
 		async);
 	}
 }
+
 
