@@ -426,34 +426,33 @@ class WLEDBridge {
 		});
 	}
 
-	setDeviceInfo(response) {
-		if(this.firstUpdate) {
-			this.defaultOn = response.state.on;
-			this.defaultBri = response.state.bri;
-			this.firstUpdate = false;
-		}
+setDeviceInfo(response) {
+    if(this.firstUpdate) {
+        // 옵셔널 체이닝 + 기본값
+        this.defaultOn = response.state?.on ?? false;
+        this.defaultBri = response.state?.bri ?? 128;
+        this.firstUpdate = false;
+    }
 
-		this.streamingPort = response.info.udpport;
-		this.arch = response.info.arch;
-		this.firmwareversion = response.info.ver;
-		this.deviceledcount = response.info.leds.count;
-		this.signalstrength = response.info.wifi.signal;
-		service.log("Device info for " + this.name + " with IP " + this.ip + " received:");
-		service.log("UDP Port: " + this.streamingPort + " - Arch: " + this.arch + " - Firmware: " + this.firmwareversion + " - LED count: " + this.deviceledcount + " - default State: " + (this.defaultOn ? "ON" : "OFF") + " - default Brightness: " + this.defaultBri + " - Signal strength: " + this.signalstrength);
+    // udpport가 없으면 기본값 사용
+    this.streamingPort = response.info?.udpport || 21324;
+    this.arch = response.info?.arch || "";
+    this.firmwareversion = response.info?.ver || "0.15.0";
+    this.deviceledcount = response.info?.leds || 30;
+    this.signalstrength = response.info?.wifi?.signal || 0;
 
-		this.linked = service.getSetting(this.mac, "ip");
+    this.linked = service.getSetting(this.mac, "ip");
+    if(this.linked === this.ip) {
+        this.connected = true;
+        this.readyToAnnounce = true;
+    }
 
-		if(this.linked === this.ip) {
-			this.connected = true;
-			this.readyToAnnounce = true;
-		}
+    if(this.forced) {
+        this.saveForceDiscovery();
+    }
 
-		if(this.forced) {
-			this.saveForceDiscovery();
-		}
-
-		service.updateController(this);
-	}
+    service.updateController(this);
+}
 
 	saveForceDiscovery() {
 		let devicelist_string = service.getSetting("forcedDiscovery", "devicelist");
@@ -543,6 +542,7 @@ class DeviceState {
 		async);
 	}
 }
+
 
 
 
