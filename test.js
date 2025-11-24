@@ -186,15 +186,26 @@ export function DiscoveryService() {
 							return;
 						}
 
+const resolvedIP = instance.ip || ipaddress; // ipaddress는 forceDiscover에서 전달된 값
 if(devicedata.hasOwnProperty("brand")) {
-    // brand가 "WLED"이든 아니든 무시하고 강제로 장치 등록
     const wledname = devicedata.name ? devicedata.name : "wled-" + Date.now();
-    const forcedvalue = {"hostname":devicedata.ip, "mac":devicedata.mac || devicedata.ip, "name":wledname, "port":80, "forced":true};
+    const forcedvalue = {
+        "hostname": resolvedIP,        // null 대신 IP 강제
+        "mac": devicedata.mac || resolvedIP,
+        "name": wledname,
+        "port": 80,
+        "forced": true
+    };
     instance.Discovered(forcedvalue);
 } else {
-    // brand 정보가 없으면 기본값으로 등록
     const wledname = "wled-" + Date.now();
-    const forcedvalue = {"hostname":devicedata.ip, "mac":devicedata.ip, "name":wledname, "port":80, "forced":true};
+    const forcedvalue = {
+        "hostname": resolvedIP,
+        "mac": resolvedIP,
+        "name": wledname,
+        "port": 80,
+        "forced": true
+    };
     instance.Discovered(forcedvalue);
 }
 						
@@ -532,5 +543,6 @@ class DeviceState {
 		async);
 	}
 }
+
 
 
